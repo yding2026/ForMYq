@@ -1,0 +1,276 @@
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-400i.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-500i.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("fonts/caveat-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f7f3ea;
+  --desk: #e3dcd0;
+  --ink: #2c2824;
+  --quiet: #6f675f;
+  --sage: #6f7f68;
+  --line: #e3d6c6;
+  --blush: #c9b2ae;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  min-height: 100vh;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: "Cormorant Garamond", "Iowan Old Style", "Songti SC", Palatino, "Noto Serif", serif;
+  font-size: 22px;
+  line-height: 1.45;
+  font-synthesis: none;
+}
+
+.sheet {
+  width: min(100%, 32rem);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: calc(28px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+
+.kicker,
+.num,
+.page-no,
+.progress,
+.colophon {
+  /* Cormorant 默认是旧式数字，1 会像字母 I。页码改用对齐的现代数字。 */
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--sage);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 18px 0 0;
+  font-weight: 500;
+  font-size: 4rem;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.page-no {
+  font-size: 4.6rem;
+  color: var(--blush);
+}
+
+.sprig {
+  display: block;
+  width: 42px;
+  height: 72px;
+  margin: 22px 0 0;
+  color: var(--sage);
+}
+
+.hand {
+  margin: 22px 0 0;
+  font-family: "Caveat", "Snell Roundhand", cursive;
+  font-size: 1.85rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #4e463f;
+}
+
+.hand.again { margin-top: 28px; font-size: 1.55rem; }
+
+.quiet {
+  margin: 10px 0 0;
+  color: var(--quiet);
+}
+
+.progress {
+  margin: 26px 0 0;
+  font-size: 1.15rem;
+}
+
+.contents {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.contents a {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 11px 0 8px;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.contents li:last-child a { border-bottom: 1px solid var(--line); }
+
+.num {
+  letter-spacing: 0.08em;
+}
+
+.leader {
+  flex: 1;
+  border-bottom: 1px dotted #ddcfc0;
+  transform: translateY(-6px);
+}
+
+.state { color: #8d837a; }
+.state.open { color: var(--sage); }
+
+.colophon {
+  margin: 28px 0 0;
+  color: #8d837a;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: var(--sage);
+  text-decoration: none;
+}
+
+.question {
+  margin: 18px 0 0;
+  font-style: italic;
+  font-size: 1.7rem;
+  line-height: 1.3;
+}
+
+label {
+  display: block;
+  margin-top: 26px;
+  color: var(--quiet);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #cfc1b2;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.35rem;
+  letter-spacing: 0;
+}
+
+button {
+  margin-top: 22px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.envelope {
+  display: block;
+  width: 100%;
+  min-height: 9.5rem;
+  margin-top: 8px;
+  border: 1px solid #e0d3c4;
+  background:
+    linear-gradient(to bottom right, transparent 49%, #d7e0d4 50%) top left / 50.2% 4.6rem no-repeat,
+    linear-gradient(to bottom left, transparent 49%, #d7e0d4 50%) top right / 50.2% 4.6rem no-repeat,
+    #fbf8f2;
+  color: var(--sage);
+  letter-spacing: 0.12em;
+}
+
+.letter { margin-top: 8px; }
+.letter:not(.shown) .line,
+.letter:not(.shown) .sign { opacity: 0; }
+.letter.shown .line,
+.letter.shown .sign {
+  animation: rise 0.7s ease forwards;
+}
+.letter.shown .line:nth-child(2) { animation-delay: 0.12s; }
+.letter.shown .line:nth-child(3) { animation-delay: 0.24s; }
+.letter.shown .line:nth-child(4) { animation-delay: 0.36s; }
+.letter.shown .line:nth-child(5) { animation-delay: 0.48s; }
+.letter.shown .line:nth-child(n + 6) { animation-delay: 0.6s; }
+.letter .sign { margin-top: 18px; font-style: italic; }
+
+.message {
+  min-height: 1.4em;
+  margin: 14px 0 0;
+  color: #8a5d58;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--sage);
+  outline-offset: 4px;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (min-width: 760px) {
+  body { padding: 36px 16px; }
+  .sheet {
+    min-height: calc(100vh - 72px);
+    border: 1px solid #ddd2c3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter.shown .line,
+  .letter.shown .sign { animation: none; opacity: 1; }
+}
