@@ -29,14 +29,14 @@
     {id:'08',series:'成长中的我们',question:'你最期待的未来，或者未来的某一天？',mode:'open',memory:['花花角落','在五彩缤纷里，抓到几只开心的人。']},
     {id:'09',series:'成长中的我们',question:'你最喜欢的一句话？',mode:'open',memory:['秋叶留言','秋天替我们收藏了一句温柔的话。']},
     {id:'10',series:'快乐小游戏',question:'解谜游戏：选择一个小挑战，写下你的答案。',mode:'game',challenges:['什么东西越洗越脏？（提示：生活里每天都见得到）','什么门永远关不上？（提示：运动场上常见）'],memory:['山水小画','夕阳落进山水里，变成安静的一页。']},
-    {id:'11',series:'快乐小游戏',question:'脑筋急转弯：选择一个小挑战，写下你的答案。',mode:'game',challenges:['一只手有 5 根手指，两只手有几根？','什么东西有脚却不会走，有嘴却不会说？']},
-    {id:'12',series:'快乐小游戏',question:'看图猜成语：选择一个小挑战，写下你的答案。',mode:'game',challenges:['画面里一只小鸟站在弓旁边，猜一个成语。','画面里一匹马飞快地跑过长街，猜一个成语。']},
-    {id:'13',series:'快乐小游戏',question:'诗句填空：选择一个小挑战，写下你的答案。',mode:'game',challenges:['海内存知己，________。','山重水复疑无路，________。']},
-    {id:'14',series:'快乐小游戏',question:'找规律填数字：选择一个小挑战，写下你的答案。',mode:'game',challenges:['2，4，8，16，____。','1，1，2，3，5，____。']},
-    {id:'15',series:'致未来的我们',intro:'从一起畅想未来，到各自奋斗未来；所幸我们都在成为更好的大人和更可爱的小孩。希望我们共同规划一个属于我们的未来。',question:'你想对我说的话：',mode:'open'},
-    {id:'16',series:'致未来的我们',question:'你希望我在这一年怎么陪伴你？',mode:'open'},
-    {id:'17',series:'这份礼物',question:'你最喜欢哪一朵花呢？',mode:'open'},
-    {id:'18',series:'这份礼物',question:'这份礼物可以送出去！我希望你能把它送出去！每一朵，变成 the chain of love，希望带给你们快乐和美好。你愿意把这份快乐传下去吗？',mode:'open'}
+    {id:'11',series:'快乐小游戏',question:'脑筋急转弯：选择一个小挑战，写下你的答案。',mode:'game',challenges:['一只手有 5 根手指，两只手有几根？','什么东西有脚却不会走，有嘴却不会说？'],pending:['等一张会笑的照片','答案可以慢慢想，笑容已经先到了。']},
+    {id:'12',series:'快乐小游戏',question:'看图猜成语：选择一个小挑战，写下你的答案。',mode:'game',challenges:['画面里一只小鸟站在弓旁边，猜一个成语。','画面里一匹马飞快地跑过长街，猜一个成语。'],pending:['等一次恍然大悟','猜不出来也没关系，我们可以一起胡猜。']},
+    {id:'13',series:'快乐小游戏',question:'诗句填空：选择一个小挑战，写下你的答案。',mode:'game',challenges:['海内存知己，________。','山重水复疑无路，________。'],pending:['等一行熟悉的诗','把少年时背过的句子，轻轻夹进今天。']},
+    {id:'14',series:'快乐小游戏',question:'找规律填数字：选择一个小挑战，写下你的答案。',mode:'game',challenges:['2，4，8，16，____。','1，1，2，3，5，____。'],pending:['等下一个数字','这一页的故事，应该还有下一个数。']},
+    {id:'15',series:'致未来的我们',intro:'从一起畅想未来，到各自奋斗未来；所幸我们都在成为更好的大人和更可爱的小孩。希望我们共同规划一个属于我们的未来。',question:'你想对我说的话：',mode:'open',pending:['等一封未来的信','来日方长，先给我们留一张合影的位置。']},
+    {id:'16',series:'致未来的我们',question:'你希望我在这一年怎么陪伴你？',mode:'open',pending:['等一次并肩','想见面的心，不用写进日程表。']},
+    {id:'17',series:'这份礼物',question:'你最喜欢哪一朵花呢？',mode:'open',pending:['等你挑一朵','其实每朵花都在偷偷等你点名。']},
+    {id:'18',series:'这份礼物',question:'这份礼物可以送出去！我希望你能把它送出去！每一朵，变成 the chain of love，希望带给你们快乐和美好。你愿意把这份快乐传下去吗？',mode:'open',pending:['等爱的接力','愿这朵花经过你，再抵达另一个人的春天。']}
   ];
   const byId = new Map(DATA.map(item => [item.id, item]));
   const cover = q('#cover');
@@ -216,9 +216,10 @@
       inner.appendChild(envelope);
     } else {
       line(inner,'div','toc-invite','我们可以继续写下去 · blank pages');
-      action(inner,'＋ 添一页空白内页',addBlank);
-      action(inner,'翻到空白内页 →',()=>turnTo({type:'blank',index:0}));
-      action(inner,'↶ 合上这本书',()=>turnTo({type:'cover'}));
+      const actions=make('div','toc-actions');inner.appendChild(actions);
+      action(actions,'＋ 添一页空白内页',addBlank);
+      action(actions,'翻到空白内页 →',()=>turnTo({type:'blank',index:0}));
+      action(actions,'↶ 合上这本书',()=>turnTo({type:'cover'}));
     }
     return outer;
   }
@@ -350,8 +351,9 @@
       line(inner,'p','photo-caption',item.memory[1]);
       line(inner,'p','save-hint','Keepsake · 这页先夹一片小小的记忆，之后还可以继续添上文字、照片或声音。');
     } else {
-      line(inner,'h2','','这一页，等我们继续写');
-      line(inner,'p','placeholder-note','Keepsake · 这一页先留一块温柔的空白，等未来的你把它写满。');
+      line(inner,'h2','',item.pending?.[0] || '这一页，等我们继续写');
+      line(inner,'p','placeholder-note','我们的照片还在路上。先把它的位置留在这里。');
+      line(inner,'p','photo-caption',item.pending?.[1] || '下一次见面，再把这一页贴满。');
     }
     return outer;
   }

@@ -85,19 +85,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .toc-title{font-size:clamp(31px,4vw,53px)!important;margin:1.2vh 0 1vh!important}
 .toc-paper:nth-child(2) .toc-title{font-size:clamp(19px,2.5vw,33px)!important}
 .toc-sub{font:clamp(12px,1.7vw,22px) 'Ma Shan Zheng',cursive;color:#885868}
-.toc-lines{list-style:none;margin:1.7vh 0 0;padding:0}
-.toc-lines li{height:clamp(23px,4.3vh,38px);display:flex;align-items:baseline;gap:7px;border-bottom:1px dotted rgba(109,72,62,.53);font:clamp(10px,1.35vw,17px) 'Ma Shan Zheng',cursive;white-space:nowrap;overflow:hidden}
+.toc-paper .paper-inner{display:flex;flex-direction:column}
+.toc-lines{list-style:none;margin:1.2vh 0 0;padding:0;flex:1;min-height:0;display:flex;flex-direction:column}
+.toc-lines li{min-height:0;flex:1;display:flex;align-items:center;gap:7px;border-bottom:1px dotted rgba(109,72,62,.53);font:clamp(10px,1.35vw,17px) 'Ma Shan Zheng',cursive;white-space:nowrap;overflow:hidden}
 .toc-lines .toc-n{font:clamp(15px,2vw,25px) 'Caveat',cursive;color:#a45562;flex:0 0 auto}
 .toc-lines a{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis}
 .toc-lines a:hover{text-decoration:underline}
 .toc-lines .unwritten{color:#a59883}
-.toc-footer{display:flex;justify-content:space-between;align-items:center;margin-top:1.5vh;font:clamp(12px,1.4vw,19px) 'Ma Shan Zheng',cursive;color:#8a4d5e}
-.draw-envelope{margin-top:2vh;padding:clamp(8px,1.4vw,18px);background:#e9d1ad;border:1px solid #bc9164;box-shadow:4px 5px rgba(106,69,50,.16);transform:rotate(-1deg)}
+.toc-footer{display:flex;justify-content:space-between;align-items:center;margin-top:1vh;font:clamp(12px,1.4vw,19px) 'Ma Shan Zheng',cursive;color:#8a4d5e}
+.draw-envelope{margin-top:1vh;padding:clamp(7px,1vw,13px);background:#e9d1ad;border:1px solid #bc9164;box-shadow:4px 5px rgba(106,69,50,.16);transform:rotate(-1deg);flex:0 0 auto}
 .draw-envelope p{font:clamp(12px,1.5vw,19px) 'Ma Shan Zheng',cursive}
 .draw-envelope button{margin-top:1vh}
 .draw-result{margin-top:1vh;min-height:2.5em;font:clamp(11px,1.3vw,17px)/1.5 'Ma Shan Zheng',cursive}
 .draw-result a{color:var(--wine);font-weight:600}
-.toc-invite{position:absolute;right:0;bottom:0;font:clamp(11px,1.4vw,19px) 'Ma Shan Zheng',cursive;color:#805d59}
+.toc-invite{font:clamp(11px,1.4vw,19px) 'Ma Shan Zheng',cursive;color:#805d59}
+.toc-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.toc-actions .paper-action{padding:5px 10px}
 .question-paper .paper-inner{display:flex;flex-direction:column;gap:clamp(7px,1.5vh,18px)}
 .series-name{font:clamp(14px,1.6vw,21px) 'Ma Shan Zheng',cursive;color:#a25764}
 .series-intro{font-size:clamp(10px,1.2vw,15px);line-height:1.5!important;color:#80635c}
@@ -120,6 +123,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .polaroid img{display:block;width:100%;height:clamp(150px,46vh,455px);max-height:calc(100dvh - 260px);object-fit:contain;background:#e7dac3}
 .polaroid figcaption{text-align:center;padding:9px 2px 12px;font:clamp(11px,1.4vw,18px) 'Caveat',cursive;color:#795c50}
 .photo-caption{font:clamp(13px,1.7vw,22px)/1.45 'Ma Shan Zheng',cursive!important;text-align:center;color:var(--wine);max-width:85%}
+.photo-paper .save-hint{max-width:82%;line-height:1.35;text-align:center}
+.photo-paper .scrap-flower{left:2%;bottom:2%;font-size:clamp(16px,2.5vw,29px);opacity:.32}
 .placeholder-note{font:clamp(13px,1.7vw,22px)/1.6 'Ma Shan Zheng',cursive!important;text-align:center}
 .flower-photo{width:min(73%,390px)}
 .flower-photo img{height:clamp(130px,42vh,420px)}
@@ -156,11 +161,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .toc-paper:nth-child(2) .toc-title{font-size:17px!important}
  .toc-sub{font-size:10px}
  .toc-lines{margin-top:10px}
- .toc-lines li{height:clamp(24px,4.6vh,34px);font-size:10px}
+ .toc-lines li{font-size:10px}
  .toc-lines .toc-n{font-size:15px}
  .toc-footer,.draw-envelope p,.toc-invite{font-size:10px}
  .draw-envelope{margin-top:12px;padding:7px}
  .draw-result{font-size:10px}
+ .toc-actions{gap:3px;margin-top:4px}
+ .toc-actions .paper-action{font-size:10px;padding:3px 5px}
  .question-paper .paper-inner{gap:7px}
  .series-name{font-size:12px}
  .series-intro{font-size:9px}
@@ -205,8 +212,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .preface-paper h1{font-size:21px}
  .preface-paper p{font-size:10px;line-height:1.4}
  .toc-lines{margin-top:4px}
- .toc-lines li{height:clamp(17px,5.2vh,25px)}
+ .toc-lines li{font-size:10px;line-height:1}
  .draw-envelope{margin-top:4px}
+ .draw-envelope p{line-height:1.15}
+ .draw-envelope .paper-action{padding:2px 8px;margin-top:2px;font-size:11px}
+ .draw-result{min-height:1.5em;margin-top:3px;line-height:1.15}
+ .toc-actions .paper-action{padding:2px 4px}
  .question-paper .paper-inner{gap:4px}
  .question-text{font-size:clamp(13px,2vw,20px)!important}
  .answer-form{gap:4px;margin-top:0}
