@@ -5,7 +5,7 @@ function save(s){localStorage.setItem(KEY,JSON.stringify(Array.from(s).sort()))}
 function pageSetup(state){
  const sheet=document.querySelector('.sheet'),q=document.querySelector('.question-page'); if(!sheet||!q)return;
  const back=sheet.querySelector('.back'),kick=sheet.querySelector('.kicker'),num=sheet.querySelector('.page-no'),memory=sheet.querySelector('.memory');
- if(back) {back.href='../#contents';back.textContent='↶ 回到目录'}
+ if(back) {back.href='/ForMYq/#contents';back.textContent='↶ 回到目录'}
  if(!sheet.querySelector('.spread')){
   const spread=document.createElement('div');spread.className='spread';
   const left=document.createElement('section');left.className='paper question-paper';
@@ -26,3 +26,4 @@ function pageSetup(state){
 function homeSetup(){const set=read(),bar=document.querySelector('.bar i'),count=document.querySelector('[data-count]');document.querySelectorAll('.toc-grid a').forEach(a=>{const open=set.has(a.dataset.page);a.classList.toggle('open',open);const st=a.querySelector('.state');if(st)st.textContent=open?'已打开':'未打开'});if(bar)bar.style.width=(set.size/18*100)+'%';if(count)count.textContent=set.size+' / 18 pages opened';const cover=document.querySelector('.cover'),toc=document.querySelector('.toc');if(cover&&toc){cover.onclick=function(){cover.hidden=true;toc.hidden=false;location.hash='contents'};if(location.hash==='#contents'){cover.hidden=true;toc.hidden=false}document.querySelector('.close-book')?.addEventListener('click',function(){toc.hidden=true;cover.hidden=false;history.replaceState(null,'',location.pathname)})}}
 const node=document.getElementById('page-state');if(node){const state=JSON.parse(node.textContent);if(state.view==='page')pageSetup(state);else homeSetup()}
 })();
+
