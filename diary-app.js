@@ -13,8 +13,8 @@ function pageSetup(state){
   const right=document.createElement('section');right.className='paper reveal-paper';
   right.innerHTML='<div class="paperclip">⌇</div><div class="flower-card"><div class="tape"></div><figure><img alt="手工花"><figcaption></figcaption></figure><p class="trace-note">回答左页之后<br>这朵花会把秘密交给你</p></div><div class="right-footer">a page from our unfinished book · ☃</div>';
   const img=right.querySelector('.flower-card img'),cap=right.querySelector('figcaption'),id=state.page;
-  img.src='../flower'+id+'.jpg';img.loading='lazy';cap.textContent='flower no. '+id+' · a little handmade bloom';
-  if(memory){const old=memory.querySelector('img');if(old)old.src='../'+id+'.jpg';right.appendChild(memory)}
+  img.src='/ForMYq/flower'+id+'.jpg';img.loading='lazy';cap.textContent='flower no. '+id+' · a little handmade bloom';
+  if(memory){const old=memory.querySelector('img');if(old)old.src='/ForMYq/'+id+'.jpg';right.appendChild(memory)}
   spread.append(left,right);sheet.innerHTML='';sheet.appendChild(spread);
  }
  const f=document.querySelector('[data-question-form]'),msg=document.querySelector('[data-answer-message]'),mem=document.querySelector('.memory'),unlocked=read(),already=unlocked.has(state.page);
@@ -26,4 +26,6 @@ function pageSetup(state){
 function homeSetup(){const set=read(),bar=document.querySelector('.bar i'),count=document.querySelector('[data-count]');document.querySelectorAll('.toc-grid a').forEach(a=>{const open=set.has(a.dataset.page);a.classList.toggle('open',open);const st=a.querySelector('.state');if(st)st.textContent=open?'已打开':'未打开'});if(bar)bar.style.width=(set.size/18*100)+'%';if(count)count.textContent=set.size+' / 18 pages opened';const cover=document.querySelector('.cover'),toc=document.querySelector('.toc');if(cover&&toc){cover.onclick=function(){cover.hidden=true;toc.hidden=false;location.hash='contents'};if(location.hash==='#contents'){cover.hidden=true;toc.hidden=false}document.querySelector('.close-book')?.addEventListener('click',function(){toc.hidden=true;cover.hidden=false;history.replaceState(null,'',location.pathname)})}}
 const node=document.getElementById('page-state');if(node){const state=JSON.parse(node.textContent);if(state.view==='page')pageSetup(state);else homeSetup()}
 })();
+
+
 
