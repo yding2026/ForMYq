@@ -49,13 +49,19 @@
   let message = '';
   let flipping = false;
   let saveTimer;
+  let cloud = null;
+  let cloudState = null;
+  let localSnapshot = null;
+  let refreshPromise = null;
 
   function unlocked() {
+    if (cloudState) return new Set(cloudState.unlocked);
     try { return new Set(JSON.parse(localStorage.getItem(UNLOCK_KEY) || '[]')); }
     catch { return new Set(); }
   }
   function saveUnlocked(ids) { localStorage.setItem(UNLOCK_KEY, JSON.stringify([...ids])); }
   function unlockOrder() {
+    if (cloudState) return [...cloudState.unlocked];
     const known=unlocked();
     let order=[];
     try { order=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]'); } catch {}
@@ -65,6 +71,7 @@
     return order;
   }
   function answers() {
+    if (cloudState) return cloudState.answers;
     try { return JSON.parse(localStorage.getItem(ANSWER_KEY) || '{}'); }
     catch { return {}; }
   }
@@ -300,7 +307,7 @@
     const submit=make('button','paper-action',open.has(item.id)?'更新这一页':'写进日记');
     submit.type='submit';form.appendChild(submit);
     const status=line(form,'p','answer-message',message);
-    form.addEventListener('submit',event=>{
+    form.addEventListener('submit',async event=>{
       event.preventDefault();
       const data=new FormData(form);
       const answer=String(data.get('answer')||'').trim();
@@ -314,11 +321,24 @@
         status.classList.add('error');
         return;
       }
-      saveAnswer(item.id,{answer,challenge});
-      const open=unlocked();open.add(item.id);saveUnlocked(open);
-      const order=unlockOrder();
-      if (!order.includes(item.id)) order.push(item.id);
-      localStorage.setItem(ORDER_KEY,JSON.stringify(order));
+      submit.disabled=true;
+      if (cloudState) {
+        try {
+          await cloud.saveUnlock(item.id,answer,challenge);
+          await refreshCloud(true);
+        } catch {
+          submit.disabled=false;
+          status.textContent='暂时没能存到共写手账，请检查网络后重试。';
+          status.classList.add('error');
+          return;
+        }
+      } else {
+        saveAnswer(item.id,{answer,challenge});
+        const open=unlocked();open.add(item.id);saveUnlocked(open);
+        const order=unlockOrder();
+        if (!order.includes(item.id)) order.push(item.id);
+        localStorage.setItem(ORDER_KEY,JSON.stringify(order));
+      }
       message=item.mode==='open'||item.mode==='game'?'好的，我会好好记笔记的 ✦':'找到了。它现在属于我们的秘密收藏。';
       render();
     });
@@ -379,13 +399,17 @@
     textarea.placeholder='写一点今天想分享的事……';
     textarea.value=page.text || '';
     textarea.setAttribute('aria-label','空白内页文字');
+    if (cloudState && page.createdBy !== cloud.user?.id) {
+      textarea.readOnly=true;
+      textarea.setAttribute('aria-label','朋友写的内页，仅供阅读');
+    }
     textarea.addEventListener('input',()=>{
       page.text=textarea.value;page.updatedAt=Date.now();
       clearTimeout(saveTimer);
-      saveTimer=setTimeout(()=>dbPut(page).catch(showSaveError),450);
+      saveTimer=setTimeout(()=>(cloudState?cloud.savePage(page):dbPut(page)).catch(showSaveError),450);
     });
     l.appendChild(textarea);
-    line(l,'p','save-hint','这页保存在当前浏览器；换设备请先导出备份。');
+    line(l,'p','save-hint',cloudState?'这页保存在两人共用的手账中。':'这页保存在当前浏览器；换设备请先导出备份。');
     const actions=make('div','blank-actions');l.appendChild(actions);
     action(actions,'＋ 再添一页',addBlank);
     const imageBox=make('div','blank-photo');
@@ -394,12 +418,13 @@
     } else line(imageBox,'p','placeholder-note','留一格，给我们的照片。');
     r.appendChild(imageBox);
     const file=make('input');file.type='file';file.accept='image/*';file.setAttribute('aria-label','上传一张图片');
+    if (cloudState && page.createdBy !== cloud.user?.id) file.hidden=true;
     file.addEventListener('change',async()=>{
       const selected=file.files?.[0];if (!selected) return;
       try {
         page.image=await shrinkImage(selected);
         page.updatedAt=Date.now();
-        await dbPut(page);
+        await (cloudState?cloud.savePage(page):dbPut(page));
         render();
       } catch { showSaveError(); }
     });
@@ -433,12 +458,24 @@
   }
   function backupControls(parent) {
     const row=make('div','blank-actions');parent.appendChild(row);
-    action(row,'导出手账备份',()=>{
-      const backup={version:2,exportedAt:new Date().toISOString(),pages:blankPages,unlocked:[...unlocked()],unlockOrder:unlockOrder(),answers:answers()};
-      const blob=new Blob([JSON.stringify(backup)],{type:'application/json'});
-      const url=URL.createObjectURL(blob);
-      const a=make('a');a.href=url;a.download='ForMYq-手账备份.json';
-      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    if (cloudState && localSnapshot && (localSnapshot.pages.length || localSnapshot.unlocked.length)) {
+      action(row,'导入本机旧内容',async()=>{
+        try {
+          await importToCloud(localSnapshot);
+          localSnapshot=null;
+          await refreshCloud(true);
+        } catch { alert('旧内容尚未全部导入，请检查网络后重试。'); }
+      });
+    }
+    action(row,'导出手账备份',async()=>{
+      try {
+        const pages=cloudState?await cloud.exportPages(blankPages):blankPages;
+        const backup={version:2,exportedAt:new Date().toISOString(),pages,unlocked:[...unlocked()],unlockOrder:unlockOrder(),answers:answers()};
+        const blob=new Blob([JSON.stringify(backup)],{type:'application/json'});
+        const url=URL.createObjectURL(blob);
+        const a=make('a');a.href=url;a.download='ForMYq-手账备份.json';
+        document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      } catch { showSaveError(); }
     });
     const input=make('input');input.type='file';input.accept='application/json,.json';input.setAttribute('aria-label','导入手账备份');
     input.addEventListener('change',async()=>{
@@ -446,6 +483,12 @@
       try {
         const backup=JSON.parse(await file.text());
         if (!Array.isArray(backup.pages)) throw new Error('invalid backup');
+        if (cloudState) {
+          await importToCloud(backup);
+          await refreshCloud(true);
+          turnTo({type:'blank',index:0});
+          return;
+        }
         const existing=new Map(blankPages.map(page=>[page.id,page]));
         for (const candidate of backup.pages) {
           if (!candidate||typeof candidate.id!=='string'||typeof candidate.text!=='string') continue;
@@ -473,10 +516,34 @@
     });
     row.appendChild(input);
   }
+  async function importToCloud(backup) {
+    const existing=new Map(blankPages.map(page=>[page.id,page]));
+    for (const candidate of backup.pages || []) {
+      if (!candidate||typeof candidate.id!=='string'||typeof candidate.text!=='string') continue;
+      const old=existing.get(candidate.id);
+      if (old && (old.createdBy!==cloud.user.id || Number(candidate.updatedAt)<=old.updatedAt)) continue;
+      const page={
+        id:candidate.id,createdAt:Number(candidate.createdAt)||Date.now(),
+        updatedAt:Number(candidate.updatedAt)||Date.now(),text:candidate.text,
+        image:typeof candidate.image==='string'?candidate.image:'',
+        imagePath:old?.imagePath||'',createdBy:cloud.user.id,remote:!!old
+      };
+      await cloud.savePage(page);
+      existing.set(page.id,page);
+    }
+    const open=unlocked();
+    const order=Array.isArray(backup.unlockOrder)?backup.unlockOrder:backup.unlocked;
+    if (Array.isArray(order)) for (const id of order) {
+      if (!byId.has(id)||open.has(id)) continue;
+      const saved=backup.answers?.[id]||{};
+      await cloud.saveUnlock(id,String(saved.answer||''),String(saved.challenge||''));
+      open.add(id);
+    }
+  }
   async function addBlank() {
     const page={id:'page-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),createdAt:Date.now(),updatedAt:Date.now(),text:'',image:''};
     try {
-      await dbPut(page);
+      await (cloudState?cloud.savePage(page):dbPut(page));
       blankPages.push(page);
       turnTo({type:'blank',index:blankPages.length-1});
     } catch { showSaveError(); }
@@ -505,7 +572,7 @@
   }
   function syncHash() {
     const hash=route.type==='cover'?'':route.type==='page'?'#page='+route.id:route.type==='blank'?'#blank='+String(route.index||0):'#'+route.type;
-    if (location.hash!==hash) history.replaceState(null,'',location.pathname+hash);
+    if (location.hash!==hash) history.replaceState(null,'',location.pathname+location.search+hash);
   }
   function parseHash() {
     const hash=decodeURIComponent(location.hash.slice(1));
@@ -562,9 +629,81 @@
     if (Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.4) dx<0?next():prev();
   },{passive:true});
   window.addEventListener('hashchange',()=>{const incoming=parseHash();if (JSON.stringify(incoming)!==JSON.stringify(route)){route=incoming;render();}});
+  function authPanel(state,problem='') {
+    let panel=q('#cloud-auth');
+    if (!panel) { panel=make('div','cloud-auth');panel.id='cloud-auth';document.body.appendChild(panel); }
+    panel.replaceChildren();
+    panel.hidden=!!state.member && !problem;
+    if (panel.hidden) return;
+    const card=make('div','cloud-auth-card');panel.appendChild(card);
+    line(card,'div','eyebrow','FOR MYQ · OUR SHARED DIARY');
+    line(card,'h2','hand','一起把这本书写下去');
+    if (problem) line(card,'p','',problem);
+    if (!cloud) return;
+    if (problem) { action(card,'重试连接',()=>syncCloudSession());return; }
+    if (!state.user) {
+      line(card,'p','','用你的邮箱收一封登录信，进入我们共用的日记。');
+      const form=make('form');card.appendChild(form);
+      const email=make('input');email.type='email';email.required=true;
+      email.placeholder='你的邮箱';email.setAttribute('aria-label','登录邮箱');form.appendChild(email);
+      const submit=make('button','paper-action','发送登录链接');submit.type='submit';form.appendChild(submit);
+      const feedback=line(card,'p','cloud-auth-feedback','');
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();submit.disabled=true;
+        try { await cloud.sendMagicLink(email.value.trim());feedback.textContent='登录链接已发送，请到邮箱里打开。'; }
+        catch { feedback.textContent='暂时没能发送，请核对邮箱后重试。'; }
+        finally { submit.disabled=false; }
+      });
+    } else {
+      line(card,'p','','这个账号还没有加入两人共写名单。请由日记创建者添加后再检查。');
+      action(card,'重新检查',()=>syncCloudSession());
+      action(card,'换一个邮箱',async()=>{await cloud.signOut();await syncCloudSession();});
+    }
+  }
+  async function refreshCloud(renderIfChanged=false) {
+    if (!cloudState) return;
+    if (refreshPromise) await refreshPromise;
+    const current=cloudState;
+    refreshPromise=cloud.load();
+    try {
+      const next=await refreshPromise;
+      const signature=state=>JSON.stringify({u:state.unlocked,p:state.pages.map(page=>[page.id,page.updatedAt])});
+      const changed=signature(next)!==signature(current);
+      cloudState=next;blankPages=next.pages;
+      if (renderIfChanged || changed) render();
+    } finally { refreshPromise=null; }
+  }
+  async function syncCloudSession() {
+    let state={user:null,member:false};
+    try {
+      state=await cloud.identity();
+      if (state.member) {
+        cloudState=await cloud.load();blankPages=cloudState.pages;
+      } else {
+        cloudState=null;blankPages=localSnapshot.pages.map(page=>({...page}));
+      }
+      render();authPanel(state);
+    } catch {
+      render();authPanel(state,'云端暂时无法连接，请稍后再试。');
+    }
+  }
   async function start() {
     snow();flowers();await loadBlanks();
-    route=parseHash();render();
+    localSnapshot={pages:blankPages.map(page=>({...page})),unlocked:[...unlocked()],unlockOrder:unlockOrder(),answers:answers()};
+    route=parseHash();
+    cloud=window.ForMYqCloud || null;
+    if (cloud) {
+      cloud.onAuthChange(()=>syncCloudSession());
+      await syncCloudSession();
+      setInterval(()=>{
+        if (!cloudState || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')) return;
+        refreshCloud().catch(()=>{});
+      },30000);
+      window.addEventListener('focus',()=>{if(cloudState) refreshCloud().catch(()=>{});});
+    } else {
+      render();
+      if (window.FORMYQ_CLOUD_CONFIG?.url) authPanel({user:null,member:false},'云端组件没有载入，请检查网络后刷新。');
+    }
   }
   start();
 })();
