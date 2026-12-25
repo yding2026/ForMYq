@@ -1,1 +1,52 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#6f1d2b"><base href="/ForMYq/"><title>一本写不完的书</title><link rel="stylesheet" href="styles.css?v=diary-final7"></head><body class="home-body"><div class="snow" aria-hidden="true"></div><div class="holiday-scene" aria-hidden="true">🎄　☃︎</div><main class="book-stage"><section class="book-shell cover-shell"><button class="cover" aria-label="打开日记本"><span class="cover-cloth"></span><span class="cover-stitch"></span><span class="cover-collage collage-one">BOTANICAL<br>MEMORIES</span><span class="cover-collage collage-two">DEC. 25<br>PRIVATE POST</span><span class="cover-embroidery embroidery-one">✦ ❧ ✦</span><span class="cover-embroidery embroidery-two">♡</span><span class="cover-pocket"><span class="pocket-label">DRIED FLOWERS · 18</span><span class="pocket-flowers">✿ ✾ ❀ ❁ ✽ ✿ ❀ ✾ ❁ ✽ ✿ ❀ ✾ ❁ ✽ ✿ ❀</span></span><span class="pendant pendant-fish">🐟</span><span class="pendant pendant-horse">♞</span><span class="cover-title">一本写不完的书</span><span class="cover-quote">This diary was never meant to be finished all at once.</span><span class="cover-hint">轻轻打开 · open slowly</span></button></section><section class="book-pages" hidden><article class="book-page opening-page active" data-section="intro"><p class="page-kicker">a little book for two</p><h1>致myq和ydy</h1><p class="hand-note">这不是一本需要赶快读完的书，<br>只是我们把日子轻轻夹进去的地方。</p><div class="signature">myq ♡ ydy</div><button class="page-next" data-next="preface">翻到下一页 →</button></article><article class="book-page preface-page" data-section="preface" hidden><p class="page-kicker">序 · preface</p><h1>希望这本书<br>能温柔我们的岁月。</h1><p>我知道你很忙，你无需急着打开，<br>因为这本书永远为你敞开。</p><p>这本书分成两个部分：一个是为你预设好的提问和小礼品；另一个是我们可以一起加入的空白内页。你可以在这里写下任何想和我分享的事、想和我说的话、想和我说的烦恼。</p><p>对于这个网站有任何奇思妙想，都可以和我说。</p><button class="page-next" data-next="contents">翻到目录 →</button></article><article class="book-page toc-page" data-section="contents" hidden><div class="toc-ribbon">PRIVATE BOTANICAL DIARY · MYQ & YDY</div><div class="toc-header"><span>目录</span><em>contents, in handwriting</em></div><p class="toc-subtitle">先不用决定从哪里开始。让今天的手气替你选一页。</p><div class="toc-progress"><span>已经写进这本书的页数</span><strong data-count>0 / 18</strong><div class="bar"><i></i></div></div><div class="draw-box"><p>十八个问题都藏在花瓣背后。</p><button class="draw-question" type="button">✦ 随机抽取一个问题</button><div class="draw-result" data-draw-result>抽到的问题会写在这里。</div></div><div class="directory-title">已经解锁的页 · unlocked notes</div><div class="unlocked-directory" data-unlocked-directory><p class="empty-directory">这里现在还是空白的，像一页刚摊开的纸。</p></div><div class="blank-section"><div class="directory-title">我们可以继续写下去 · blank pages</div><p class="blank-invite">这里没有答案，也没有截止日期。写烦恼、写琐事、贴一张照片，或者只留下一句“今天想起你了”。</p><div class="blank-pages" data-blank-pages></div><button class="add-blank" type="button">＋ 添一页空白内页</button></div><button class="close-book" type="button">↶ 合上这本书</button></article></section></main><script type="application/json" id="page-state">{"view":"home"}</script><script src="diary-app.js?v=diary-final7" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#5c2333">
+  <meta name="robots" content="noindex">
+  <title>一本写不完的书</title>
+  <link rel="stylesheet" href="styles.css?v=spread-20261220-1">
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+  <div class="winter winter-tree" aria-hidden="true">🎄</div>
+  <div class="winter winter-snowman" aria-hidden="true">☃︎</div>
+  <main class="stage" aria-label="一本写不完的书">
+    <button id="cover" class="cover" type="button" aria-label="点此打开手账">
+      <span class="cover-cloth" aria-hidden="true"></span>
+      <span class="cover-embroider" aria-hidden="true">✦ ❧ ✦</span>
+      <span class="cover-collage cover-collage-left">最好的我们</span>
+      <span class="cover-collage cover-collage-right">今天也要加油呀</span>
+      <span class="cover-title">一本写不完的书</span>
+      <span class="cover-quote">This diary was never meant to be finished all at once.</span>
+      <span class="pendant pendant-fish" aria-hidden="true">🐟</span>
+      <span class="pendant pendant-horse" aria-hidden="true">♞</span>
+      <span class="pocket" aria-hidden="true">
+        <span class="pocket-flowers" id="cover-flowers"></span>
+        <span class="pocket-front"><span>给你的十八朵花</span></span>
+      </span>
+      <span class="cover-hint">点此打开</span>
+    </button>
+    <div id="reading-area" class="reading-area" hidden>
+      <div class="book-wrap">
+        <div id="book-frame" class="book-frame">
+          <div class="page-stack" aria-hidden="true"></div>
+          <div class="book-gutter" aria-hidden="true"></div>
+          <div id="spread" class="spread" aria-live="polite"></div>
+          <div class="flip-leaf" aria-hidden="true"></div>
+        </div>
+      </div>
+      <nav class="book-nav" aria-label="翻页">
+        <button id="nav-prev" type="button">← 上一页</button>
+        <button id="nav-contents" type="button">目录</button>
+        <button id="nav-next" type="button">下一页 →</button>
+        <button id="zoom-left" class="zoom-button" type="button">放大左页</button>
+        <button id="zoom-right" class="zoom-button" type="button">放大右页</button>
+        <button id="zoom-reset" class="zoom-button" type="button" hidden>退出放大</button>
+      </nav>
+    </div>
+  </main>
+  <script src="diary-app.js?v=spread-20261220-1" defer></script>
+</body>
+</html>
